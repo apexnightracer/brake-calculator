@@ -188,7 +188,7 @@
   .gauge-labels .l1{width:18.18%}.gauge-labels .l2{width:13.64%}.gauge-labels .l3{width:13.64%}
   .gauge-labels .l4{width:18.18%}.gauge-labels .l5{width:9.09%}.gauge-labels .l6{width:9.09%}
   .gauge-labels .l7{width:18.18%}
-  @media(max-width:480px){.gauge-labels{font-size:10.5px}}
+  @media(max-width:480px){.gauge-labels{font-size:10px;letter-spacing:-.02em}}
   .gauge-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:5px}
   /* feelings */
   .feelings{margin-top:18px;display:grid;gap:0}
@@ -393,7 +393,7 @@
           <div class="marker" id="marker"></div>
         </div>
         <div class="gauge-labels" id="gaugeLabels">
-          <span class="l1">過軟</span><span class="l2">偏Q</span><span class="l3">軟Q</span><span class="l4">甜蜜點</span><span class="l5">偏硬</span><span class="l6">硬實</span><span class="l7">撞牆</span>
+          <span class="l1">過軟</span><span class="l2">軟Q</span><span class="l3">偏Q</span><span class="l4">甜蜜點</span><span class="l5">偏硬</span><span class="l6">硬實</span><span class="l7">撞牆感</span>
         </div>
         <div class="gauge-ends"><span>倍率大・行程長</span><span>倍率小・行程短</span></div>
       </div>
@@ -431,37 +431,37 @@
   ];
   // 由軟到硬；dots: [行程, 握力需求, 反應直接度] 1~5
   // 前煞與後煞標準不同：後煞需要的放大倍率本來就比前煞低
-  // 七級由軟到硬：過軟、偏Q、軟Q、甜蜜點、偏硬、硬實、撞牆
+  // 七級由軟到硬：過軟、軟Q、偏Q、甜蜜點、偏硬、硬實、撞牆感
   var FRONT_GRADES=[
     {min:14.0, name:"過軟", short:"過軟", stroke:"很長，拉桿要拉一大段，可能捏到底", grip:"很輕，手指不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
      advice:"行程很長、可能捏到底甚至貼把，煞車力來得太慢。建議換大一號總泵，把倍率降下來。"},
-    {min:12.5, name:"偏Q", short:"偏Q", stroke:"偏長，拉桿行程明顯", grip:"輕，手指不太費力", response:"柔和漸進，不嚇人", dots:[4,1,2],
-     advice:"行程長、握力輕，調節空間大；喜歡 Q 感可以留，想更直接一點就考慮大一號總泵。"},
-    {min:11.0, name:"軟Q", short:"軟Q", stroke:"偏長，拉多少給多少", grip:"輕鬆，好控制力道", response:"柔順漸進，不嚇人", dots:[4,2,2],
-     advice:"柔順好控制，行程偏長、力道好拿捏，很適合街道騎乘和彎中微調。想再直接一點，可以考慮大一號總泵。"},
+    {min:12.5, name:"軟Q", short:"軟Q", stroke:"偏長，拉桿行程明顯", grip:"輕，手指不太費力", response:"柔和漸進，不嚇人，很Q", dots:[4,1,2],
+     advice:"行程長、握力輕、很Q，調節空間大；喜歡這種軟Q感可以留，想更直接一點就考慮大一號總泵。"},
+    {min:11.0, name:"偏Q", short:"偏Q", stroke:"偏長，拉多少給多少", grip:"輕鬆，好控制力道", response:"柔順漸進，帶一點Q感", dots:[4,2,2],
+     advice:"柔順、帶一點Q感、好控制，行程偏長、力道好拿捏，很適合街道騎乘和彎中微調。想再直接一點，可以考慮大一號總泵。"},
     {min:9.0, name:"甜蜜點", short:"甜蜜點", stroke:"剛剛好，不長不短", grip:"適中，多數人握得住", response:"均衡，說停就停", dots:[3,3,3],
      advice:"行程、握力、反應最均衡，多數人最容易上手。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
     {min:8.0, name:"偏硬", short:"偏硬", stroke:"偏短，很快就有煞車力", grip:"偏大，要多用一點力", response:"直接，初期咬合明顯", dots:[2,4,4],
      advice:"行程短、反應直接，但握力偏大，長途或連續煞車手指會累。想輕鬆一點，可以考慮小一號總泵。"},
     {min:7.0, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力捏", response:"快，初期咬合很明顯", dots:[1,5,4],
      advice:"行程很短、要大力捏，調節窗口窄。想回到甜蜜點，建議換小一號總泵。"},
-    {min:-Infinity, name:"撞牆", short:"撞牆", stroke:"幾乎沒行程，像捏牆", grip:"很大，握力需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
+    {min:-Infinity, name:"撞牆感", short:"撞牆感", stroke:"幾乎沒行程，像捏牆", grip:"很大，握力需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
      advice:"幾乎沒行程、像捏牆，彎中想微調幾乎沒有空間。建議換小一號總泵，把倍率拉回 9 以上。"}
   ];
   var REAR_GRADES=[
     {min:12.0, name:"過軟", short:"過軟", stroke:"很長，要拉（踩）一大段，可能到底", grip:"很輕，不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
      advice:"後煞倍率這麼高，行程很長、可能拉（踩）到底才有力。建議換大一號總泵，把倍率降下來。"},
-    {min:10.5, name:"偏Q", short:"偏Q", stroke:"偏長，行程明顯", grip:"輕，不太費力", response:"柔和漸進，不容易鎖死", dots:[4,1,2],
-     advice:"行程長、握力輕，力道好控制、不容易一下鎖死；想更直接一點，可以考慮大一號總泵。"},
-    {min:8.5, name:"軟Q", short:"軟Q", stroke:"偏長，給多少有多少", grip:"輕鬆，好控制力道", response:"柔順漸進，不容易鎖死", dots:[4,2,2],
-     advice:"柔順好控制，力道好拿捏、不容易一下鎖死。想再直接一點，可以考慮大一號總泵。"},
+    {min:10.5, name:"軟Q", short:"軟Q", stroke:"偏長，行程明顯", grip:"輕，不太費力", response:"柔和漸進，很Q，不容易鎖死", dots:[4,1,2],
+     advice:"行程長、握力輕、很Q，力道好控制、不容易一下鎖死；想更直接一點，可以考慮大一號總泵。"},
+    {min:8.5, name:"偏Q", short:"偏Q", stroke:"偏長，給多少有多少", grip:"輕鬆，好控制力道", response:"柔順漸進，帶一點Q感，不容易鎖死", dots:[4,2,2],
+     advice:"柔順、帶一點Q感、好控制，力道好拿捏、不容易一下鎖死。想再直接一點，可以考慮大一號總泵。"},
     {min:6.5, name:"甜蜜點", short:"甜蜜點", stroke:"剛剛好，不長不短", grip:"適中，多數人用得順", response:"均衡，說停就停", dots:[3,3,3],
      advice:"行程、力道、反應都均衡，是後煞很穩妥的配法。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
     {min:5.0, name:"偏硬", short:"偏硬", stroke:"很短，很快就有煞車力", grip:"偏大，但還不到很硬", response:"直接，初期咬合明顯", dots:[1,4,4],
      advice:"行程很短、偏硬不Q，但還不到很硬；反應直接，配後碟很常見，也適合後碟。喜歡這種直接感就維持；想要 Q 一點、行程長一點，再考慮小一號總泵。"},
     {min:4.0, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力用", response:"快，初期咬合很明顯", dots:[1,5,4],
      advice:"行程很短、要大力用，後輪容易一下鎖死。想回到甜蜜點，建議換小一號總泵。"},
-    {min:-Infinity, name:"撞牆", short:"撞牆", stroke:"幾乎沒行程，像捏牆", grip:"很大，力道需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
+    {min:-Infinity, name:"撞牆感", short:"撞牆感", stroke:"幾乎沒行程，像捏牆", grip:"很大，力道需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
      advice:"幾乎沒行程、像捏牆，後輪很容易一下鎖死。建議換小一號總泵，把倍率拉回 5 以上。"}
   ];
   // 色帶範圍：[最高, 最低]，段寬依各級門檻在範圍內的比例
