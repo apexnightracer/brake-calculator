@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Cpath d='M10 46 L26 18 L34 34 L40 24 L54 46' fill='none' stroke='%23ffb340' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23ff3b30'/%3E%3C/svg%3E" />
+<title>煞車手感計算器｜彎道夜行者 APEX NIGHT RACER</title>
+<meta name="description" content="選直推總泵＋卡鉗，看你的煞車手感落在哪一級。前煞、後煞都能算。彎道夜行者 APEX NIGHT RACER" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="煞車手感計算器｜彎道夜行者 APEX NIGHT RACER" />
+<meta property="og:description" content="直推越大，不一定越煞得住。選直推總泵＋卡鉗，看你的手感落在哪一級。" />
+<meta property="og:image" content="og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#131922; --panel2:#0f141c; --line:#26303f;
+    --ink:#f2f5f9; --muted:#9aa8ba; --faint:#6d7c90;
+    --red:#ff3b30; --amber:#ffb340; --teal:#2dd4bf; --green:#4ade80; --orange:#fb923c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(255,59,48,.16), transparent 60%),
+      radial-gradient(700px 380px at -10% 240px, rgba(45,212,191,.08), transparent 60%),
+      linear-gradient(180deg,#0d1118 0%,var(--bg) 340px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  /* ---------- header ---------- */
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;letter-spacing:.22em;font-size:14px;color:var(--muted);text-transform:uppercase}
+  .brand .flag{width:26px;height:14px;flex:none;border-radius:2px;
+    background:repeating-conic-gradient(#e8edf3 0% 25%, #141a23 0% 50%) 0 0/9px 9px;outline:1px solid var(--line)}
+  .brand b{color:var(--ink);font-weight:700}
+  .brand .zh{font-family:"Noto Sans TC",sans-serif;letter-spacing:.35em;font-size:13px;color:var(--amber);font-weight:700}
+  h1{margin:14px 0 4px;font-size:clamp(34px,8vw,54px);font-weight:900;letter-spacing:.02em;line-height:1.1}
+  h1 .accent{color:var(--red)}
+  .sub{margin:0;color:var(--muted);font-size:16px}
+  .sub b{color:var(--ink)}
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+  @media(min-width:900px){
+    .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+    .result{position:sticky;top:18px;order:2}
+    .pickers{order:1}
+  }
+  /* ---------- brake switch ---------- */
+  .brake-switch{margin-top:22px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+  .brake-switch .q{font-size:18px;font-weight:900}
+  .segmented{display:flex;background:#0d1219;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .segmented button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:17px;font-weight:900;border-radius:999px;min-height:50px;padding:0 28px;cursor:pointer;transition:background .15s,color .15s}
+  .segmented button[aria-pressed="true"]{background:linear-gradient(180deg,#ff5147,#e02a20);color:#fff;box-shadow:0 6px 16px rgba(255,59,48,.28)}
+  .segmented button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .brake-note{flex-basis:100%;margin:0;color:var(--faint);font-size:13.5px}
+  .caliper-tip{margin:12px 0 0;background:rgba(255,179,64,.10);border:1px solid rgba(255,179,64,.45);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6;color:#ffd9a0}
+  .caliper-tip[hidden]{display:none}
+  .pickers{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
+  .step-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .step-no{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.18em;color:#0b0e13;background:var(--amber);border-radius:6px;padding:2px 8px;flex:none}
+  .step-head h2{margin:0;font-size:21px;font-weight:900}
+  .step-head p{margin:2px 0 0;color:var(--faint);font-size:13px}
+  /* ---------- option buttons ---------- */
+  .grid-master{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .grid-caliper{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  @media(max-width:380px){.grid-master{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  button.opt{
+    min-width:0;
+    appearance:none;border:1px solid var(--line);background:#171f2b;color:var(--ink);
+    border-radius:14px;min-height:58px;padding:10px 6px;cursor:pointer;text-align:center;
+    font-family:inherit;transition:border-color .15s,background .15s,transform .05s;
+  }
+  button.opt:active{transform:scale(.98)}
+  button.opt .big{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;font-size:27px;font-weight:700;line-height:1;display:block;white-space:nowrap}
+  @media(max-width:640px){button.opt .big{font-size:20px;letter-spacing:-.02em}button.opt .big small{font-size:11px;margin-left:1px}button.opt{padding:10px 3px}}
+  button.opt .big small{font-size:14px;color:var(--muted);font-weight:500;margin-left:2px}
+  button.opt .name{font-size:17px;font-weight:700;display:block;line-height:1.25}
+  button.opt .desc{font-size:12px;color:var(--faint);display:block;margin-top:2px}
+  button.opt[aria-pressed="true"]{background:linear-gradient(180deg,#3a1414,#2a1013);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red),0 6px 18px rgba(255,59,48,.18)}
+  button.opt[aria-pressed="true"] .desc{color:#f0a49e}
+  button.opt:focus-visible,summary:focus-visible,input:focus-visible,.copy-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  /* caliper type switch + single-side */
+  .segmented.full{display:flex;width:100%;margin-bottom:14px}
+  .segmented.full button{flex:1;padding:0 10px;font-size:15px;min-height:52px;white-space:nowrap}
+  .segmented.full button:first-child{flex:1.55}
+  @media(max-width:480px){.segmented.full button{font-size:13.5px;padding:0 6px}}
+  .grid-single{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .grid-single button.opt .name{font-size:16px}
+  .single-fields{display:grid;gap:10px}
+  .single-fields[data-count="1"]{grid-template-columns:minmax(0,230px)}
+  .single-fields[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .single-fields[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .single-fields .piston-field .field{padding:0 8px;gap:4px}
+  .single-fields .piston-field .field input{font-size:22px}
+  .single-fields .field .unit{font-size:12px}
+  /* ---------- custom inputs ---------- */
+  .custom{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .custom label{font-size:13px;color:var(--muted);display:block;margin-bottom:8px}
+  .custom-row{display:flex;gap:9px;align-items:stretch}
+  .field{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#0d1219;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:52px}
+  .field:focus-within{border-color:var(--amber)}
+  .field input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font-size:19px;font-weight:700;font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;letter-spacing:.04em;min-height:48px}
+  .field input:focus{outline:none}
+  .field .unit{color:var(--faint);font-size:13px;flex:none}
+  .field .tag{color:var(--faint);font-size:12px;flex:none}
+  .hint{font-size:12px;color:var(--faint);margin:8px 0 0;min-height:1em}
+  .hint.err{color:#ff8a80}
+  .custom-title{font-size:15px;font-weight:900;color:var(--ink);margin:0 0 6px}
+  .piston-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  @media(min-width:560px){.piston-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .piston-group{min-width:0}
+  .piston-group-title{font-size:14px;font-weight:900;color:var(--amber);margin:0 0 8px}
+  .piston-group-title span{color:var(--faint);font-weight:500;font-size:12.5px;margin-left:6px}
+  .piston-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .piston-field{min-width:0}
+  .piston-field label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:0 0 7px}
+  .piston-field .field{min-height:60px;padding:0 10px}
+  .piston-field .field input{font-size:26px;min-height:56px;text-align:center}
+  .piston-field .field input::placeholder{color:#4c5a6e;font-size:15px}
+  .piston-field .field.bad{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .caliper-warning{margin:12px 0 0;background:rgba(255,59,48,.14);border:1px solid rgba(255,59,48,.65);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;line-height:1.65;color:#ffb4ab}
+  .caliper-warning[hidden]{display:none}
+  .custom-note{font-size:13.5px;color:var(--muted);line-height:1.65;margin:0 0 12px}
+  .custom-note b{color:var(--amber)}
+  /* ---------- advanced ---------- */
+  details.card{padding:0;overflow:hidden}
+  summary{list-style:none;cursor:pointer;padding:16px 18px;min-height:56px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+  summary::-webkit-details-marker{display:none}
+  summary .chev{margin-left:auto;color:var(--faint);transition:transform .2s;font-size:14px}
+  details[open ] summary .chev{transform:rotate(180deg)}
+  summary .opt-tag{font-size:12px;color:var(--amber);border:1px solid rgba(255,179,64,.45);border-radius:999px;padding:2px 9px;font-weight:500}
+  .adv-body{padding:0 18px 18px}
+  .adv-body p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.65}
+  .lever-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:stretch}
+  .lever-row .field{min-height:58px}
+  .lever-row .field input{font-size:24px;text-align:center}
+  .lever-row .field input::placeholder{color:#4c5a6e;font-size:15px}
+  .field.bad{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  /* ---------- result ---------- */
+  .result{border-color:#3a2a2a;background:
+    radial-gradient(420px 220px at 90% -40px,rgba(255,59,48,.20),transparent 65%),
+    linear-gradient(180deg,#171c26,#10151e)}
+  .combo-line{font-size:14px;color:var(--muted);margin:0 0 2px}
+  .combo-line b{color:var(--ink)}
+  .ratio-row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  .ratio-num{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;font-size:clamp(84px,22vw,118px);font-weight:700;line-height:.92;letter-spacing:.01em}
+  .ratio-num .times{font-size:.42em;color:var(--amber);margin-left:6px;font-weight:600}
+  .ratio-label{flex:1 1 150px;min-width:0;padding-bottom:14px}
+  .ratio-label .k{font-size:13px;color:var(--faint);letter-spacing:.25em}
+  .grade-name{font-size:clamp(21px,6vw,26px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+  .formula{font-size:12.5px;color:var(--faint);margin:8px 0 0}
+  .feel-index{display:none;margin-top:12px;background:rgba(255,179,64,.10);border:1px solid rgba(255,179,64,.4);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6}
+  .feel-index.show{display:block}
+  .feel-index b{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;font-size:22px;color:var(--amber);letter-spacing:.03em}
+  .clamp-force{margin-top:12px;background:#0d1219;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .clamp-main{font-size:17px;font-weight:900;line-height:1.35}
+  .clamp-main b{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;font-size:34px;font-weight:700;color:var(--teal);letter-spacing:.02em;margin-left:2px;vertical-align:-3px}
+  .clamp-sub{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+  .clamp-note{margin:2px 0 0;color:var(--faint);font-size:12.5px;line-height:1.55}
+  /* gauge */
+  .gauge{margin-top:20px}
+  .gauge-track{position:relative;display:flex;height:16px;border-radius:8px;overflow:visible}
+  .gauge-track .seg{height:100%}
+  .seg:first-child{border-radius:8px 0 0 8px}
+  .seg:last-child{border-radius:0 8px 8px 0}
+  .seg.s1{width:18.75%;background:var(--teal)}
+  .seg.s2{width:18.75%;background:var(--green)}
+  .seg.s3{width:25%;background:var(--amber)}
+  .seg.s4{width:12.5%;background:var(--orange)}
+  .seg.s5{width:25%;background:var(--red)}
+  .gauge-track .seg{opacity:.38}
+  .gauge-track .seg.active{opacity:1;box-shadow:0 0 14px rgba(255,255,255,.14)}
+  .marker{position:absolute;top:-7px;width:4px;height:30px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.6);transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+  .marker::after{content:"";position:absolute;left:50%;top:-9px;transform:translateX(-50%);border:6px solid transparent;border-top:7px solid #fff}
+  .gauge-labels{display:flex;margin-top:9px;font-size:12px;color:var(--faint)}
+  .gauge-labels span{text-align:center;overflow:hidden;white-space:nowrap}
+  .gauge-labels span.active{color:var(--ink);font-weight:700}
+  .gauge-labels .l1{width:18.75%}.gauge-labels .l2{width:18.75%}.gauge-labels .l3{width:25%}
+  .gauge-labels .l4{width:12.5%}.gauge-labels .l5{width:25%}
+  .gauge-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:5px}
+  /* feelings */
+  .feelings{margin-top:18px;display:grid;gap:0}
+  .feel-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  .feel-row .k{font-weight:900;font-size:15px}
+  .feel-row .v{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .dots{display:flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#2a3444;display:block}
+  .dots i.on{background:var(--amber)}
+  .advice{margin-top:16px;background:#0d1219;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.7}
+  .advice .k{color:var(--amber);font-weight:900;margin-right:6px}
+  .copy-btn{margin-top:16px;width:100%;min-height:56px;border:0;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#ff5147,#e02a20);color:#fff;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:.06em;
+    box-shadow:0 10px 24px rgba(255,59,48,.28);transition:transform .05s,filter .15s}
+  .copy-btn:active{transform:scale(.99)}
+  .copy-btn:disabled{background:#2a3444;color:var(--faint);box-shadow:none;cursor:not-allowed}
+  .copy-btn:disabled:active{transform:none}
+  .copy-btn.done{background:linear-gradient(180deg,#22c55e,#16a34a);box-shadow:0 10px 24px rgba(34,197,94,.25)}
+  .copy-preview{font-size:12.5px;color:var(--faint);text-align:center;margin:10px 4px 0;line-height:1.6;word-break:break-all}
+  footer{margin-top:26px;color:var(--faint);font-size:12.5px;line-height:1.75;border-top:1px solid var(--line);padding-top:16px}
+  footer .brandline{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;letter-spacing:.22em;font-size:12px;text-transform:uppercase;margin-bottom:6px;color:var(--muted)}
+  @media(prefers-reduced-motion:reduce){.marker{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="flag" aria-hidden="true"></span><span class="zh">彎道夜行者</span><span><b>APEX</b> NIGHT RACER</span></div>
+    <h1>煞車手感<span class="accent">計算器</span></h1>
+    <p class="sub">選直推、選卡鉗，<b>馬上看放大倍率</b>，不用自己算面積。</p>
+  </header>
+
+  <div class="brake-switch">
+    <span class="q" id="brakeQ">你要算哪一輪？</span>
+    <div class="segmented" role="group" aria-labelledby="brakeQ">
+      <button type="button" data-brake="front" aria-pressed="true">前煞車</button>
+      <button type="button" data-brake="rear" aria-pressed="false">後煞車</button>
+    </div>
+    <p class="brake-note" id="brakeNote"></p>
+  </div>
+
+  <div class="layout">
+    <div class="pickers">
+      <!-- Step 1 -->
+      <section class="card" aria-labelledby="step1">
+        <div class="step-head">
+          <span class="step-no">STEP 1</span>
+          <div><h2 id="step1">你是什麼直推？</h2><p>看總泵本體上刻的活塞直徑（mm）</p></div>
+        </div>
+        <div class="grid-master" id="masterGrid" role="group" aria-label="直推總泵活塞直徑"></div>
+        <div class="custom">
+          <label for="masterCustom">上面沒有？自己填</label>
+          <div class="custom-row">
+            <div class="field"><input id="masterCustom" type="number" inputmode="decimal" step="0.1" min="8" max="25" placeholder="例如 13" aria-label="自訂直推活塞直徑，單位 mm"><span class="unit">mm</span></div>
+          </div>
+          <p class="hint" id="masterHint"></p>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card" aria-labelledby="step2">
+        <div class="step-head">
+          <span class="step-no">STEP 2</span>
+          <div><h2 id="step2">你是什麼卡鉗？</h2><p>單碟、單顆卡鉗；先選型式，再選規格</p></div>
+        </div>
+        <div class="segmented full" id="caliperType" role="group" aria-label="卡鉗型式">
+          <button type="button" data-type="opposing" aria-pressed="true">對向活塞（對二～對六）</button>
+          <button type="button" data-type="single" aria-pressed="false">單邊活塞</button>
+        </div>
+        <div id="opposingPanel">
+        <div class="grid-caliper" id="caliperGrid" role="group" aria-label="卡鉗規格"></div>
+        <p class="caliper-tip" id="caliperTip" hidden>對二 34/34 多半配後碟，記得切到後煞車看分級。</p>
+        <div class="custom">
+          <p class="custom-title">其他／自訂卡鉗</p>
+          <p class="custom-note">照全部活塞填：對二 34/34 填第一對 34、34，第二、三對留空；對四 30/34 填 30、30、34、34，第三對留空；對六 27/27/27 六格都填 27。</p>
+          <div class="piston-groups">
+            <div class="piston-group">
+              <p class="piston-group-title">第一對</p>
+              <div class="piston-pair">
+                <div class="piston-field">
+                  <label for="piston1">活塞（mm）</label>
+                  <div class="field"><input id="piston1" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="例：34" aria-label="自訂卡鉗第一對第一顆活塞直徑，單位 mm"><span class="unit">mm</span></div>
+                </div>
+                <div class="piston-field">
+                  <label for="piston2">活塞（mm）</label>
+                  <div class="field"><input id="piston2" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="例：34" aria-label="自訂卡鉗第一對第二顆活塞直徑，單位 mm"><span class="unit">mm</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="piston-group">
+              <p class="piston-group-title">第二對<span>對二留空</span></p>
+              <div class="piston-pair">
+                <div class="piston-field">
+                  <label for="piston3">活塞（mm）</label>
+                  <div class="field"><input id="piston3" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="留空" aria-label="自訂卡鉗第二對第一顆活塞直徑，單位 mm，對二留空"><span class="unit">mm</span></div>
+                </div>
+                <div class="piston-field">
+                  <label for="piston4">活塞（mm）</label>
+                  <div class="field"><input id="piston4" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="留空" aria-label="自訂卡鉗第二對第二顆活塞直徑，單位 mm，對二留空"><span class="unit">mm</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="piston-group">
+              <p class="piston-group-title">第三對<span>對六才填</span></p>
+              <div class="piston-pair">
+                <div class="piston-field">
+                  <label for="piston5">活塞（mm）</label>
+                  <div class="field"><input id="piston5" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="留空" aria-label="自訂卡鉗第三對第一顆活塞直徑，單位 mm，對六才填"><span class="unit">mm</span></div>
+                </div>
+                <div class="piston-field">
+                  <label for="piston6">活塞（mm）</label>
+                  <div class="field"><input id="piston6" type="number" inputmode="decimal" step="0.5" min="15" max="50" placeholder="留空" aria-label="自訂卡鉗第三對第二顆活塞直徑，單位 mm，對六才填"><span class="unit">mm</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="caliper-warning" id="caliperWarning" role="alert" hidden></p>
+          <p class="hint" id="caliperHint"></p>
+        </div>
+        </div>
+        <div id="singlePanel" hidden>
+          <div class="grid-single" id="singleGrid" role="group" aria-label="單邊卡鉗活塞顆數">
+            <button type="button" class="opt" data-count="1" aria-pressed="true"><span class="name">單邊單活塞</span><span class="desc">浮動式・1 顆</span></button>
+            <button type="button" class="opt" data-count="2" aria-pressed="false"><span class="name">單邊雙活塞</span><span class="desc">浮動式・2 顆</span></button>
+            <button type="button" class="opt" data-count="3" aria-pressed="false"><span class="name">單邊三活塞</span><span class="desc">浮動式・3 顆</span></button>
+          </div>
+          <div class="custom">
+            <p class="custom-title">活塞尺寸</p>
+            <p class="custom-note">下面是<b>範例尺寸，可自行修改</b>，照你卡鉗的活塞直徑填；單邊卡鉗異徑也可以算，不用成對相等。</p>
+            <div class="single-fields" id="singleFields" data-count="1">
+              <div class="piston-field">
+                <label for="singlePiston1">活塞（mm）</label>
+                <div class="field"><input id="singlePiston1" type="number" inputmode="decimal" step="0.1" min="15" max="50" value="34" aria-label="單邊卡鉗第一顆活塞直徑，單位 mm"><span class="unit">mm</span></div>
+              </div>
+              <div class="piston-field" hidden>
+                <label for="singlePiston2">活塞（mm）</label>
+                <div class="field"><input id="singlePiston2" type="number" inputmode="decimal" step="0.1" min="15" max="50" aria-label="單邊卡鉗第二顆活塞直徑，單位 mm"><span class="unit">mm</span></div>
+              </div>
+              <div class="piston-field" hidden>
+                <label for="singlePiston3">活塞（mm）</label>
+                <div class="field"><input id="singlePiston3" type="number" inputmode="decimal" step="0.1" min="15" max="50" aria-label="單邊卡鉗第三顆活塞直徑，單位 mm"><span class="unit">mm</span></div>
+              </div>
+            </div>
+            <p class="caliper-tip" id="cbsNote" hidden>CBS 連動煞車的三活塞卡鉗，中間活塞若由連動系統驅動，算前煞時只填外側兩顆（改選單邊雙活塞）。</p>
+            <p class="caliper-warning" id="singleWarning" role="alert" hidden></p>
+            <p class="hint" id="singleHint"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced -->
+      <details class="card">
+        <summary>進階：槓桿比 <span class="opt-tag">選填</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="adv-body">
+          <p>槓桿比是拉桿支點到推桿的距離（mm），常見 16～21；不知道就選不知道，不影響放大倍率。</p>
+          <div class="lever-row" role="group" aria-label="槓桿比">
+            <button type="button" class="opt" id="leverUnknown" aria-pressed="true"><span class="name">不知道</span><span class="desc">用放大倍率分級</span></button>
+            <div class="field" id="leverField"><input id="leverCustom" type="number" inputmode="decimal" step="0.5" min="10" max="25" placeholder="例如 18" aria-label="自訂槓桿比，單位 mm"><span class="unit">mm</span></div>
+          </div>
+          <p class="caliper-warning" id="leverWarning" role="alert" hidden></p>
+        </div>
+      </details>
+    </div>
+
+    <!-- Result -->
+    <section class="card result" aria-live="polite" aria-labelledby="resultTitle">
+      <p class="combo-line" id="comboLine"></p>
+      <div class="ratio-row">
+        <div class="ratio-num"><span id="ratioNum">10.5</span><span class="times" id="ratioTimes">倍</span></div>
+        <div class="ratio-label">
+          <div class="k" id="resultTitle">放大倍率</div>
+          <div class="grade-name" id="gradeName">中性甜蜜點</div>
+        </div>
+      </div>
+      <p class="formula" id="formulaText">算法：（全部活塞面積總和 ÷ 2）÷ 總泵活塞面積，等同台灣常用單邊算法</p>
+      <div class="feel-index" id="feelIndex"></div>
+      <div class="clamp-force">
+        <div class="clamp-main">相同握力夾力：<b id="clampValue">100%</b></div>
+        <p class="clamp-sub" id="clampSub"></p>
+        <p class="clamp-note">卡鉗夾力的相對值；實際煞車還受碟盤、來令、輪胎影響。</p>
+      </div>
+
+      <div class="gauge" aria-hidden="true">
+        <div class="gauge-track" id="gaugeTrack">
+          <div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div><div class="seg s4"></div><div class="seg s5"></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="gauge-labels" id="gaugeLabels">
+          <span class="l1">軟Q</span><span class="l2">柔順</span><span class="l3">甜蜜點</span><span class="l4">硬實</span><span class="l5">很硬</span>
+        </div>
+        <div class="gauge-ends"><span>倍率大・行程長</span><span>倍率小・行程短</span></div>
+      </div>
+
+      <div class="feelings">
+        <div class="feel-row"><span class="k">行程</span><span class="v" id="feelStroke"></span><span class="dots" id="dotsStroke"></span></div>
+        <div class="feel-row"><span class="k">握力</span><span class="v" id="feelGrip"></span><span class="dots" id="dotsGrip"></span></div>
+        <div class="feel-row"><span class="k">反應</span><span class="v" id="feelResponse"></span><span class="dots" id="dotsResponse"></span></div>
+      </div>
+
+      <div class="advice"><span class="k">建議</span><span id="adviceText"></span></div>
+
+      <button type="button" class="copy-btn" id="copyBtn">複製結果</button>
+      <p class="copy-preview" id="copyPreview"></p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="brandline">Apex Night Racer — Brake Feel Calculator</div>
+    本工具以單碟、單顆卡鉗計算；相對夾力是卡鉗夾力的相對值，來令、碟盤、輪胎、油管、ABS、卡鉗剛性都會影響實際煞車與手感，結果是相對參考，不是安裝保證。換總泵或卡鉗前，請確認安裝、油路與煞車效能，並由專業技師施工檢查。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MASTERS=[11,12.7,14,15,16,17,19];
+  var CALIPERS=[
+    {name:"對二 34/34", pistons:[34],    desc:"單邊只算 1 顆 34"},
+    {name:"對四 30/30", pistons:[30,30], desc:"單邊 2 顆活塞"},
+    {name:"對四 30/34", pistons:[30,34], desc:"最常見的對四"},
+    {name:"對四 32/32", pistons:[32,32], desc:"單邊 2 顆活塞"},
+    {name:"對四 34/34", pistons:[34,34], desc:"大活塞對四"},
+    {name:"對六 27/27/27", pistons:[27,27,27], desc:"範例尺寸，可自行修改"}
+  ];
+  // 由軟到硬；dots: [行程, 握力需求, 反應直接度] 1~5
+  // 前煞與後煞標準不同：後煞需要的放大倍率本來就比前煞低
+  var FRONT_GRADES=[
+    {min:12.5, name:"長行程軟Q",  short:"軟Q",   stroke:"很長，拉桿要拉一大段", grip:"很輕，手指不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
+     advice:"握力輕、調節空間大，但太軟要留意拉桿行程會不會過長、甚至拉到貼把。想更直接一點，可以考慮大一號總泵。"},
+    {min:11.0, name:"柔順線性",   short:"柔順",   stroke:"偏長，拉多少給多少", grip:"輕鬆，好控制力道", response:"線性漸進，不嚇人", dots:[4,2,2],
+     advice:"行程偏長、力道好控制，很適合街道騎乘和彎中微調。想再直接一點，可以考慮大一號總泵。"},
+    {min:9.0,  name:"中性甜蜜點", short:"甜蜜點", stroke:"剛剛好，不長不短", grip:"適中，多數人握得住", response:"均衡，說停就停", dots:[3,3,3],
+     advice:"行程、握力、反應最均衡，多數人最容易上手。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
+    {min:8.0,  name:"硬實直接",   short:"硬實",   stroke:"偏短，很快就到底", grip:"偏重，要用力捏", response:"快，初期咬合明顯", dots:[2,4,4],
+     advice:"行程短、反應快，但握力需求較大，長途或連續煞車手指會累。想輕鬆線性一點，可以考慮小一號總泵。"},
+    {min:-Infinity, name:"很硬、行程很短", short:"很硬", stroke:"很短，幾乎一捏就到底", grip:"很重，握力需求大", response:"太衝，調節窗口很窄", dots:[1,5,5],
+     advice:"握力需求大、調節窗口窄，彎中想微調幾乎沒有空間。前煞這樣配偏硬，建議換小一號總泵，把倍率拉回 9 以上。"}
+  ];
+  var REAR_GRADES=[
+    {min:10.5, name:"長行程軟Q",  short:"軟Q",   stroke:"很長，要拉（踩）一大段", grip:"很輕，不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
+     advice:"後煞倍率這麼高，行程會很長，要留意會不會拉（踩）到底才有力。想更直接一點，可以考慮大一號總泵。"},
+    {min:8.5,  name:"柔順線性",   short:"柔順",   stroke:"偏長，給多少有多少", grip:"輕鬆，好控制力道", response:"線性漸進，不容易鎖死", dots:[4,2,2],
+     advice:"後煞偏柔順，力道好控制、不容易一下鎖死。想再直接一點，可以考慮大一號總泵。"},
+    {min:6.5,  name:"中性均衡",   short:"均衡",   stroke:"剛剛好，不長不短", grip:"適中，多數人用得順", response:"均衡，說停就停", dots:[3,3,3],
+     advice:"行程、力道、反應都均衡，是後煞很穩妥的配法。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
+    {min:5.0,  name:"偏硬不Q・行程短（後碟常見）", short:"偏硬不Q", stroke:"很短，很快就有煞車力", grip:"偏大，但還不到很硬", response:"直接，初期咬合明顯", dots:[1,4,4],
+     advice:"行程很短、偏硬不Q，但還不到很硬；反應直接，配後碟很常見，也適合後碟。喜歡這種直接感就維持；想要 Q 一點、行程長一點，再考慮小一號總泵。"},
+    {min:-Infinity, name:"很硬、行程很短", short:"很硬", stroke:"很短，幾乎一用力就到底", grip:"很重，力道需求大", response:"太衝，調節窗口很窄", dots:[1,5,5],
+     advice:"後煞這樣也算很硬了，行程很短、容易一下鎖死。建議換小一號總泵，把倍率拉回 5 以上。"}
+  ];
+  // 色帶範圍：[最高, 最低]，段寬依各級門檻在範圍內的比例
+  var GAUGE={
+    front:{hi:14, lo:6, widths:[18.75,18.75,25,12.5,25]},
+    rear:{hi:12, lo:4, widths:[18.75,25,25,18.75,12.5]}
+  };
+
+  // caliperArea = 全部活塞面積總和 ÷ 2（等同單邊面積）
+  var PISTON_IDS=["piston1","piston2","piston3","piston4","piston5","piston6"];
+  var state={brake:"front", master:14, masterCustom:false, caliper:CALIPERS[2], lastPreset:CALIPERS[2], pistons:[30,34], caliperArea:0, isDuiEr34:false, caliperLabel:"對四 30/34", lever:0, leverInvalid:false, invalid:null, caliperType:"opposing", singleCount:1, invalidCombo:null, invalidAdvice:null, opposingSnapshot:null};
+
+  function $(id){return document.getElementById(id);}
+  function area(d){var r=d/2;return Math.PI*r*r;}
+  function oneSideArea(pistons){return pistons.reduce(function(s,d){return s+area(d);},0);}
+  state.caliperArea=oneSideArea(state.pistons);
+  function fmt(n){return (Math.round(n*10)/10).toFixed(1);}
+  function fmtMm(n){return (Math.round(n*10)/10).toString().replace(/\.0$/,"");}
+  // 相對夾力基準：前煞 14＋對四 30/34（10.49 倍）、後煞 14＋對二 34/34（5.90 倍）各為 100%
+  var CLAMP_BASE={
+    front:{ratio:oneSideArea([30,34])/area(14), label:"14＋對四 30/34"},
+    rear:{ratio:oneSideArea([34])/area(14), label:"14＋對二 34/34"}
+  };
+
+  /* build master buttons */
+  var masterGrid=$("masterGrid"), masterBtns=[];
+  MASTERS.forEach(function(m){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt"; b.dataset.master=m;
+    b.setAttribute("aria-pressed", m===state.master?"true":"false");
+    b.innerHTML='<span class="big">'+fmtMm(m)+'<small>mm</small></span>';
+    b.addEventListener("click",function(){
+      state.master=m; state.masterCustom=false;
+      $("masterCustom").value=""; $("masterHint").textContent=""; $("masterHint").className="hint";
+      syncMasterBtns(); update();
+    });
+    masterGrid.appendChild(b); masterBtns.push(b);
+  });
+  function syncMasterBtns(){
+    masterBtns.forEach(function(b){
+      b.setAttribute("aria-pressed",(!state.masterCustom && parseFloat(b.dataset.master)===state.master)?"true":"false");
+    });
+  }
+
+  /* build caliper buttons */
+  var caliperGrid=$("caliperGrid"), caliperBtns=[];
+  CALIPERS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt";
+    b.setAttribute("aria-pressed", c===state.caliper?"true":"false");
+    b.innerHTML='<span class="name">'+c.name+'</span><span class="desc">'+c.desc+'</span>';
+    b.addEventListener("click",function(){
+      state.caliper=c; state.lastPreset=c; state.pistons=c.pistons.slice(); state.caliperLabel=c.name;
+      state.caliperArea=oneSideArea(c.pistons);
+      state.isDuiEr34=(c.pistons.length===1&&c.pistons[0]===34);
+      state.invalid=null;
+      if(c.pistons.length===3){
+        // 對六範例：帶入自訂區六格，方便直接改成自己的規格
+        var allSix=[];
+        c.pistons.forEach(function(d){allSix.push(d,d);});
+        PISTON_IDS.forEach(function(id,i){$(id).value=allSix[i];});
+      }else{
+        PISTON_IDS.forEach(function(id){$(id).value="";});
+      }
+      clearCaliperWarning();
+      $("caliperHint").textContent=c.pistons.length===3
+        ?"已帶入對六範例 "+c.name.replace("對六 ","")+"，六格在下方自訂區，可直接修改。":"";
+      $("caliperHint").className="hint";
+      syncCaliperBtns(); update();
+    });
+    caliperGrid.appendChild(b); caliperBtns.push(b);
+  });
+  function syncCaliperBtns(){
+    caliperBtns.forEach(function(b,i){
+      b.setAttribute("aria-pressed", CALIPERS[i]===state.caliper?"true":"false");
+    });
+  }
+
+  /* custom master */
+  $("masterCustom").addEventListener("input",function(){
+    var v=parseFloat(this.value), hint=$("masterHint");
+    if(this.value.trim()===""){hint.textContent="";hint.className="hint";return;}
+    if(!isFinite(v)||v<8||v>25){
+      hint.textContent="請填 8～25 之間的數字（mm），例如 13 或 15.9。";hint.className="hint err";return;
+    }
+    hint.textContent="使用自訂直推 "+fmtMm(v)+" mm。";hint.className="hint";
+    state.master=v; state.masterCustom=true; syncMasterBtns(); update();
+  });
+
+  /* custom caliper：六格照全部活塞填（填兩格＝對二、四格＝對四、六格＝對六）；不合理規格跳提醒且不給計算 */
+  function clearCaliperWarning(){
+    var w=$("caliperWarning");
+    w.hidden=true; w.textContent="";
+    PISTON_IDS.forEach(function(id){
+      var input=$(id);
+      input.removeAttribute("aria-invalid");
+      input.parentNode.classList.remove("bad");
+    });
+  }
+  function setCaliperInvalid(detail, filled){
+    state.invalid=detail;
+    state.invalidCombo="自訂卡鉗（規格不合理）";
+    state.invalidAdvice="活塞是成對的，同一對尺寸要一樣。把規格改合理，結果會自動恢復計算。";
+    state.caliper=null;
+    var w=$("caliperWarning");
+    w.textContent="這個活塞規格不合理：活塞是成對的，同一對尺寸要一樣。"+detail+"修正成合理規格後才會計算。";
+    w.hidden=false;
+    $("caliperHint").textContent=""; $("caliperHint").className="hint";
+    PISTON_IDS.forEach(function(id,i){
+      var input=$(id);
+      if(filled[i]){
+        input.setAttribute("aria-invalid","true");
+        input.parentNode.classList.add("bad");
+      }else{
+        input.removeAttribute("aria-invalid");
+        input.parentNode.classList.remove("bad");
+      }
+    });
+    syncCaliperBtns(); update();
+  }
+  function onCustomPistons(){
+    var hint=$("caliperHint");
+    var raw=PISTON_IDS.map(function(id){return $(id).value.trim();});
+    var vals=raw.map(function(r){return parseFloat(r);});
+    var filled=raw.map(function(r){return r!=="";});
+    var count=filled.filter(Boolean).length;
+
+    if(count===0){
+      // 六格全清空：回到上一個常見規格，不留錯誤狀態
+      state.invalid=null;
+      clearCaliperWarning();
+      hint.textContent=""; hint.className="hint";
+      if(!state.caliper){
+        var c=state.lastPreset;
+        state.caliper=c; state.pistons=c.pistons.slice(); state.caliperLabel=c.name;
+        state.caliperArea=oneSideArea(c.pistons);
+        state.isDuiEr34=(c.pistons.length===1&&c.pistons[0]===34);
+        syncCaliperBtns();
+      }
+      update();
+      return;
+    }
+    for(var i=0;i<6;i++){
+      if(filled[i]&&(!isFinite(vals[i])||vals[i]<15||vals[i]>50)){
+        setCaliperInvalid("活塞尺寸請填 15～50 之間的數字（mm），例如 27、30、34。",filled);
+        return;
+      }
+    }
+    var pairFilled=[filled[0]&&filled[1],filled[2]&&filled[3],filled[4]&&filled[5]];
+    var pairPartial=[filled[0]!==filled[1],filled[2]!==filled[3],filled[4]!==filled[5]];
+    if(pairPartial[0]||pairPartial[1]||pairPartial[2]){
+      setCaliperInvalid("目前只填了 "+count+" 格：同一對要兩格都填或兩格都留空。對二填滿第一對、後面留空；對四填第一、二對、第三對留空；對六六格都要填。",filled);
+      return;
+    }
+    if(!pairFilled[0]&&(pairFilled[1]||pairFilled[2])){
+      setCaliperInvalid("後面的對有填、第一對沒填，不能跳格填，請先填第一對；對二只填第一對，後面留空。",filled);
+      return;
+    }
+    if(!pairFilled[1]&&pairFilled[2]){
+      setCaliperInvalid("第三對有填、第二對沒填，不能跳格填；對六三對都要填，對四只填第一、二對。",filled);
+      return;
+    }
+    var pairNames=["第一對","第二對","第三對"];
+    for(var p=0;p<3;p++){
+      if(pairFilled[p]&&vals[p*2]!==vals[p*2+1]){
+        setCaliperInvalid(pairNames[p]+"填的是 "+fmtMm(vals[p*2])+"、"+fmtMm(vals[p*2+1])+"，兩顆不一樣大，這種卡鉗不存在。",filled);
+        return;
+      }
+    }
+
+    // 合理規格：每一對相等；填兩格＝對二、四格＝對四、六格＝對六
+    var pairCount=pairFilled.filter(Boolean).length;
+    var pairVals=[vals[0],vals[2],vals[4]].slice(0,pairCount);
+    var all=vals.slice(0,pairCount*2);
+    var typeName=["","對二","對四","對六"][pairCount];
+    state.invalid=null;
+    clearCaliperWarning();
+    state.caliper=null; state.pistons=all;
+    // 放大倍率＝（全部活塞面積總和÷2）÷總泵面積
+    state.caliperArea=all.reduce(function(s,d){return s+area(d);},0)/2;
+    state.isDuiEr34=(pairCount===1&&vals[0]===34);
+    state.caliperLabel="自訂卡鉗 "+pairVals.map(fmtMm).join("/");
+    hint.textContent="使用"+state.caliperLabel+"（"+typeName+"），結果已即時更新。";hint.className="hint";
+    syncCaliperBtns(); update();
+  }
+  PISTON_IDS.forEach(function(id){
+    $(id).addEventListener("input",onCustomPistons);
+  });
+
+  /* 單邊（浮動式）卡鉗：放大倍率＝全部活塞面積總和÷總泵面積，不除以 2 */
+  var SINGLE_IDS=["singlePiston1","singlePiston2","singlePiston3"];
+  var SINGLE_NAMES={1:"單邊單活塞",2:"單邊雙活塞",3:"單邊三活塞"};
+  var singleValues={1:[34],2:[27,27],3:[25.4,22.7,25.4]};
+  var typeBtns=Array.prototype.slice.call(document.querySelectorAll("#caliperType button"));
+  var singleBtns=Array.prototype.slice.call(document.querySelectorAll("#singleGrid button"));
+
+  function clearSingleWarning(){
+    var w=$("singleWarning");
+    w.hidden=true; w.textContent="";
+    SINGLE_IDS.forEach(function(id){
+      var input=$(id);
+      input.removeAttribute("aria-invalid");
+      input.parentNode.classList.remove("bad");
+    });
+  }
+  function setSingleInvalid(detail, bad){
+    state.invalid=detail;
+    state.invalidCombo=SINGLE_NAMES[state.singleCount]+"（規格未填完整）";
+    state.invalidAdvice="把每一格活塞尺寸填滿（15～50 mm），結果會自動恢復計算。";
+    var w=$("singleWarning");
+    w.textContent=detail;
+    w.hidden=false;
+    $("singleHint").textContent=""; $("singleHint").className="hint";
+    SINGLE_IDS.forEach(function(id,i){
+      var input=$(id);
+      if(bad[i]){
+        input.setAttribute("aria-invalid","true");
+        input.parentNode.classList.add("bad");
+      }else{
+        input.removeAttribute("aria-invalid");
+        input.parentNode.classList.remove("bad");
+      }
+    });
+    update();
+  }
+  function populateSingle(){
+    SINGLE_IDS.forEach(function(id,i){
+      var v=singleValues[state.singleCount][i];
+      $(id).value=(v===null||v===undefined)?"":v;
+    });
+  }
+  function applySingle(){
+    var n=state.singleCount;
+    $("singleFields").dataset.count=n;
+    SINGLE_IDS.forEach(function(id,i){
+      $(id).parentNode.parentNode.hidden=i>=n;
+    });
+    $("cbsNote").hidden=n!==3;
+    singleBtns.forEach(function(b){
+      b.setAttribute("aria-pressed",parseInt(b.dataset.count,10)===n?"true":"false");
+    });
+    var vals=[], bad=[false,false,false], missing=false, outOfRange=false;
+    for(var i=0;i<n;i++){
+      var raw=$(SINGLE_IDS[i]).value.trim(), v=parseFloat(raw);
+      vals.push(v);
+      singleValues[n][i]=isFinite(v)?v:null;
+      if(raw===""){bad[i]=true;missing=true;}
+      else if(!isFinite(v)||v<15||v>50){bad[i]=true;outOfRange=true;}
+    }
+    if(missing||outOfRange){
+      setSingleInvalid(missing
+        ?"活塞尺寸還沒填滿："+SINGLE_NAMES[n]+"要填滿 "+n+" 格，填完才會計算。"
+        :"活塞尺寸請填 15～50 之間的數字（mm），修正後才會計算。",bad);
+      return;
+    }
+    clearSingleWarning();
+    state.invalid=null; state.invalidCombo=null; state.invalidAdvice=null;
+    state.caliper=null; state.pistons=vals.slice();
+    state.caliperArea=vals.reduce(function(sum,d){return sum+area(d);},0);
+    state.isDuiEr34=false;
+    state.caliperLabel=SINGLE_NAMES[n]+" "+vals.map(fmtMm).join("/");
+    var hint=$("singleHint");
+    hint.textContent="已套用"+state.caliperLabel+"，結果即時更新。";hint.className="hint";
+    update();
+  }
+  singleBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      state.singleCount=parseInt(b.dataset.count,10);
+      populateSingle();
+      applySingle();
+    });
+  });
+  SINGLE_IDS.forEach(function(id,i){
+    $(id).addEventListener("input",function(){
+      if(i<state.singleCount) applySingle();
+    });
+  });
+  typeBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.dataset.type;
+      if(t===state.caliperType) return;
+      state.caliperType=t;
+      typeBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      if(t==="single"){
+        state.opposingSnapshot={
+          caliper:state.caliper, pistons:state.pistons.slice(), caliperArea:state.caliperArea,
+          isDuiEr34:state.isDuiEr34, caliperLabel:state.caliperLabel,
+          invalid:state.invalid, invalidCombo:state.invalidCombo, invalidAdvice:state.invalidAdvice
+        };
+        $("opposingPanel").hidden=true;
+        $("singlePanel").hidden=false;
+        populateSingle();
+        applySingle();
+      }else{
+        $("singlePanel").hidden=true;
+        $("opposingPanel").hidden=false;
+        var snap=state.opposingSnapshot;
+        if(snap){
+          state.caliper=snap.caliper; state.pistons=snap.pistons.slice();
+          state.caliperArea=snap.caliperArea; state.isDuiEr34=snap.isDuiEr34;
+          state.caliperLabel=snap.caliperLabel; state.invalid=snap.invalid;
+          state.invalidCombo=snap.invalidCombo; state.invalidAdvice=snap.invalidAdvice;
+        }
+        syncCaliperBtns();
+        update();
+      }
+    });
+  });
+
+  /* brake front/rear */
+  var brakeBtns=Array.prototype.slice.call(document.querySelectorAll("[data-brake]"));
+  brakeBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      state.brake=b.dataset.brake;
+      brakeBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      update();
+    });
+  });
+
+  /* lever：「不知道」或空格留空＝只用油壓放大倍率；填數字＝有效倍率＝放大倍率×20÷槓桿比 */
+  function clearLeverWarning(){
+    var w=$("leverWarning");
+    w.hidden=true; w.textContent="";
+    $("leverCustom").removeAttribute("aria-invalid");
+    $("leverField").classList.remove("bad");
+  }
+  $("leverUnknown").addEventListener("click",function(){
+    state.lever=0; state.leverInvalid=false;
+    $("leverCustom").value="";
+    clearLeverWarning();
+    this.setAttribute("aria-pressed","true");
+    update();
+  });
+  $("leverCustom").addEventListener("input",function(){
+    if(this.value.trim()===""){
+      state.lever=0; state.leverInvalid=false;
+      clearLeverWarning();
+      $("leverUnknown").setAttribute("aria-pressed","true");
+      update();
+      return;
+    }
+    $("leverUnknown").setAttribute("aria-pressed","false");
+    var v=parseFloat(this.value);
+    if(!isFinite(v)||v<10||v>25){
+      state.leverInvalid=true;
+      var w=$("leverWarning");
+      w.textContent="槓桿比通常在 10～25mm 之間，請確認。修正成合理值或選「不知道」後才會計算。";
+      w.hidden=false;
+      this.setAttribute("aria-invalid","true");
+      $("leverField").classList.add("bad");
+      update();
+      return;
+    }
+    state.lever=v; state.leverInvalid=false;
+    clearLeverWarning();
+    update();
+  });
+
+  function gradeFor(v,grades){
+    for(var i=0;i<grades.length;i++){ if(v>=grades[i].min) return i; }
+    return grades.length-1;
+  }
+  function dots(el,n){
+    var html="";
+    for(var i=1;i<=5;i++) html+='<i class="'+(i<=n?"on":"")+'"></i>';
+    el.innerHTML=html;
+  }
+
+  var copyText="";
+  function update(){
+    var ratio=state.caliperArea/area(state.master);
+    var feelIndex=state.lever? ratio*20/state.lever : null;
+    var gradeValue=feelIndex!==null?feelIndex:ratio;
+    var grades=state.brake==="rear"?REAR_GRADES:FRONT_GRADES;
+    var modeLabel=state.brake==="rear"?"後煞車":"前煞車";
+    var gi=gradeFor(gradeValue,grades), g=grades[gi];
+    $("formulaText").textContent=state.caliperType==="single"
+      ?"算法：全部活塞面積總和 ÷ 總泵活塞面積（單邊卡鉗不除以 2）"
+      :"算法：（全部活塞面積總和 ÷ 2）÷ 總泵活塞面積，等同台灣常用單邊算法";
+    $("brakeNote").textContent=state.brake==="rear"
+      ?"後煞需要的放大倍率本來就比前煞低，用後煞標準分級，常見落在 5～8.4 倍。"
+      :"用前煞標準分級，甜蜜點約 9～11 倍。對二 34/34 多半配後碟，算後煞請切到後煞車。";
+    $("caliperTip").hidden=!(state.brake==="front"&&state.isDuiEr34&&!state.invalid);
+
+    if(state.invalid||state.leverInvalid){
+      // 不合理規格或槓桿比超出範圍：不顯示倍率與等級，複製停用，不能複製錯誤結果
+      var leverOnly=state.leverInvalid&&!state.invalid;
+      $("comboLine").innerHTML="你的"+modeLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(leverOnly?state.caliperLabel:(state.invalidCombo||"自訂卡鉗（規格不合理）"))+"</b>";
+      $("ratioNum").textContent="--";
+      $("ratioTimes").style.visibility="hidden";
+      $("gradeName").textContent=leverOnly?"請先修正槓桿比":"請先修正活塞規格";
+      var fiBad=$("feelIndex");
+      fiBad.className="feel-index"; fiBad.innerHTML="";
+      $("clampValue").textContent="--";
+      $("clampSub").textContent=leverOnly?"修正槓桿比後才會計算。":"修正活塞規格後才會計算。";
+      var gaugeBad=GAUGE[state.brake];
+      $("marker").style.visibility="hidden";
+      document.querySelectorAll("#gaugeTrack .seg").forEach(function(s,i){
+        s.classList.remove("active"); s.style.width=gaugeBad.widths[i]+"%";
+      });
+      document.querySelectorAll("#gaugeLabels span").forEach(function(s,i){
+        s.classList.remove("active"); s.style.width=gaugeBad.widths[i]+"%"; s.textContent=grades[i].short;
+      });
+      $("feelStroke").textContent="—";
+      $("feelGrip").textContent="—";
+      $("feelResponse").textContent="—";
+      dots($("dotsStroke"),0); dots($("dotsGrip"),0); dots($("dotsResponse"),0);
+      $("adviceText").textContent=leverOnly
+        ?"槓桿比通常在 10～25mm 之間，請確認。改回合理值或選「不知道」，結果會自動恢復計算。"
+        :(state.invalidAdvice||"活塞是成對的，同一對尺寸要一樣。把規格改合理，結果會自動恢復計算。");
+      copyText="";
+      $("copyPreview").textContent=leverOnly?"修正槓桿比後，才能複製結果。":"修正活塞規格後，才能複製結果。";
+      var btnBad=$("copyBtn");
+      btnBad.classList.remove("done");
+      btnBad.disabled=true;
+      btnBad.textContent=leverOnly?"請先修正槓桿比":"請先修正活塞規格";
+      return;
+    }
+
+    $("comboLine").innerHTML="你的"+modeLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+state.caliperLabel+"</b>"+
+      (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"");
+    $("ratioNum").textContent=fmt(ratio);
+    $("ratioTimes").style.visibility="visible";
+    $("gradeName").textContent=g.name;
+
+    var fi=$("feelIndex");
+    if(feelIndex!==null){
+      fi.className="feel-index show";
+      fi.innerHTML="槓桿比 "+fmtMm(state.lever)+"mm：手感指數 <b>"+fmt(feelIndex)+"</b>（放大倍率 × 20 ÷ "+fmtMm(state.lever)+"），等級以手感指數判斷。"+
+        (state.lever<20?"數字偏小，偏線性、行程長一點，彎中好微調。":
+         state.lever>20?"數字偏大，反應更直接、行程短一點。":"20 是常見的直接設定，反應快、行程短一點。");
+    }else{
+      fi.className="feel-index"; fi.innerHTML="";
+    }
+
+    /* 相同握力下的相對夾力：有效倍率（有填槓桿比時 ×20÷槓桿比，不知道用放大倍率）÷ 基準倍率 */
+    var clampBase=CLAMP_BASE[state.brake];
+    var effectiveRatio=state.lever?ratio*20/state.lever:ratio;
+    var clampPct=Math.round(effectiveRatio/clampBase.ratio*100);
+    var gripNeed=clampBase.ratio/effectiveRatio*100;
+    $("clampValue").textContent=clampPct+"%";
+    $("clampSub").textContent="以 "+clampBase.label+" 為 100%"+
+      (clampPct===100?"，跟基準配法一樣。":
+       clampPct>100?"；要同樣夾力，握力約少捏 "+Math.round(100-gripNeed)+"%。":
+                     "；要同樣夾力，握力約多捏 "+Math.round(gripNeed-100)+"%。");
+
+    /* gauge: left = soft (high ratio), right = hard (low ratio); range differs front/rear */
+    var gauge=GAUGE[state.brake];
+    var clamped=Math.max(gauge.lo,Math.min(gauge.hi,gradeValue));
+    $("marker").style.visibility="visible";
+    $("marker").style.left=((gauge.hi-clamped)/(gauge.hi-gauge.lo)*100)+"%";
+    var segs=document.querySelectorAll("#gaugeTrack .seg");
+    var labels=document.querySelectorAll("#gaugeLabels span");
+    segs.forEach(function(s,i){s.classList.toggle("active",i===gi);s.style.width=gauge.widths[i]+"%";});
+    labels.forEach(function(s,i){s.classList.toggle("active",i===gi);s.style.width=gauge.widths[i]+"%";s.textContent=grades[i].short;});
+
+    $("feelStroke").textContent=g.stroke;
+    $("feelGrip").textContent=g.grip;
+    $("feelResponse").textContent=g.response;
+    dots($("dotsStroke"),g.dots[0]);
+    dots($("dotsGrip"),g.dots[1]);
+    dots($("dotsResponse"),g.dots[2]);
+    $("adviceText").textContent=g.advice;
+
+    copyText=modeLabel+"：我的組合是 "+fmtMm(state.master)+" mm 直推＋"+state.caliperLabel+
+      (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"")+
+      "，放大倍率 "+fmt(ratio)+" 倍"+
+      (feelIndex!==null?"，手感指數 "+fmt(feelIndex):"")+
+      "，手感是"+g.name+"，相同握力夾力約 "+clampPct+"%（以 "+clampBase.label+" 為 100%）。";
+    $("copyPreview").textContent=copyText;
+
+    var btn=$("copyBtn");
+    btn.classList.remove("done"); btn.disabled=false; btn.textContent="複製結果";
+  }
+
+  $("copyBtn").addEventListener("click",function(){
+    var btn=this;
+    if(btn.disabled||state.invalid||state.leverInvalid||!copyText) return;
+    function done(){
+      btn.classList.add("done"); btn.textContent="已複製，貼去留言或私訊吧";
+      setTimeout(function(){btn.classList.remove("done");btn.textContent="複製結果";},2600);
+    }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=copyText; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy");done();}
+      catch(e){btn.textContent="複製失敗，請長按下方文字複製";}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(copyText).then(done,fallback);
+    }else{ fallback(); }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
