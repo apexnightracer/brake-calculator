@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Cpath d='M10 46 L26 18 L34 34 L40 24 L54 46' fill='none' stroke='%23ffb340' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23ff3b30'/%3E%3C/svg%3E" />
 <title>煞車手感計算器｜彎道夜行者 APEX NIGHT RACER</title>
-<meta name="description" content="選直推總泵＋卡鉗，看你的煞車手感落在哪一級。前煞、後煞都能算。彎道夜行者 APEX NIGHT RACER" />
+<meta name="description" content="選直推總泵＋卡鉗，看你的煞車手感落在哪一級。單卡、雙卡、前煞、後煞都能算。彎道夜行者 APEX NIGHT RACER" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="煞車手感計算器｜彎道夜行者 APEX NIGHT RACER" />
-<meta property="og:description" content="直推越大，不一定越煞得住。選直推總泵＋卡鉗，看你的手感落在哪一級。" />
+<meta property="og:description" content="直推越大，不一定越煞得住。選直推總泵＋卡鉗，單卡雙卡都能算，看你的手感落在哪一級。" />
 <meta property="og:image" content="og-image.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>
@@ -58,6 +58,10 @@
   .brake-note{flex-basis:100%;margin:0;color:var(--faint);font-size:13.5px}
   .caliper-tip{margin:12px 0 0;background:rgba(255,179,64,.10);border:1px solid rgba(255,179,64,.45);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6;color:#ffd9a0}
   .caliper-tip[hidden]{display:none}
+  .count-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+  .count-row .q{font-size:16px;font-weight:900}
+  .count-row .segmented button{font-size:15px;min-height:48px;padding:0 20px}
+  .count-note{flex-basis:100%;margin:0;color:var(--faint);font-size:13.5px;line-height:1.55}
   .pickers{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0}
   .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
   .step-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
@@ -244,7 +248,15 @@
       <section class="card" aria-labelledby="step2">
         <div class="step-head">
           <span class="step-no">STEP 2</span>
-          <div><h2 id="step2">你是什麼卡鉗？</h2><p>單碟、單顆卡鉗；先選型式，再選規格</p></div>
+          <div><h2 id="step2">你是什麼卡鉗？</h2><p id="step2Sub">單碟、單顆卡鉗；先選型式，再選規格</p></div>
+        </div>
+        <div class="count-row">
+          <span class="q" id="countQ">卡鉗數量</span>
+          <div class="segmented" role="group" aria-labelledby="countQ">
+            <button type="button" data-count-cal="1" aria-pressed="true">單卡（單碟）</button>
+            <button type="button" data-count-cal="2" aria-pressed="false">雙卡（雙碟）</button>
+          </div>
+          <p class="count-note" id="countNote">單卡：一顆卡鉗，選它的規格就好。</p>
         </div>
         <div class="segmented full" id="caliperType" role="group" aria-label="卡鉗型式">
           <button type="button" data-type="opposing" aria-pressed="true">對向活塞（對二～對六）</button>
@@ -389,14 +401,14 @@
 
   <footer>
     <div class="brandline">Apex Night Racer — Brake Feel Calculator</div>
-    本工具以單碟、單顆卡鉗計算；相對夾力是卡鉗夾力的相對值，來令、碟盤、輪胎、油管、ABS、卡鉗剛性都會影響實際煞車與手感，結果是相對參考，不是安裝保證。換總泵或卡鉗前，請確認安裝、油路與煞車效能，並由專業技師施工檢查。
+    本工具可算單卡（單碟）與雙卡（雙碟，假設兩顆卡鉗規格相同）；相對夾力是卡鉗夾力的相對值，來令、碟盤、輪胎、油管、ABS、卡鉗剛性都會影響實際煞車與手感，結果是相對參考，不是安裝保證。換總泵或卡鉗前，請確認安裝、油路與煞車效能，並由專業技師施工檢查。
   </footer>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var MASTERS=[11,12.7,14,15,16,17,19];
+  var MASTERS=[11,12.7,14,15,16,17,19,20];
   var CALIPERS=[
     {name:"對二 34/34", pistons:[34],    desc:"單邊只算 1 顆 34"},
     {name:"對四 30/30", pistons:[30,30], desc:"單邊 2 顆活塞"},
@@ -439,7 +451,7 @@
 
   // caliperArea = 全部活塞面積總和 ÷ 2（等同單邊面積）
   var PISTON_IDS=["piston1","piston2","piston3","piston4","piston5","piston6"];
-  var state={brake:"front", master:14, masterCustom:false, caliper:CALIPERS[2], lastPreset:CALIPERS[2], pistons:[30,34], caliperArea:0, isDuiEr34:false, caliperLabel:"對四 30/34", lever:0, leverInvalid:false, invalid:null, caliperType:"opposing", singleCount:1, invalidCombo:null, invalidAdvice:null, opposingSnapshot:null};
+  var state={brake:"front", master:14, masterCustom:false, caliper:CALIPERS[2], lastPreset:CALIPERS[2], pistons:[30,34], caliperArea:0, isDuiEr34:false, caliperLabel:"對四 30/34", lever:0, leverInvalid:false, caliperCount:1, invalid:null, caliperType:"opposing", singleCount:1, invalidCombo:null, invalidAdvice:null, opposingSnapshot:null};
 
   function $(id){return document.getElementById(id);}
   function area(d){var r=d/2;return Math.PI*r*r;}
@@ -450,7 +462,8 @@
   // 相對夾力基準：前煞 14＋對四 30/34（10.49 倍）、後煞 14＋對二 34/34（5.90 倍）各為 100%
   var CLAMP_BASE={
     front:{ratio:oneSideArea([30,34])/area(14), label:"14＋對四 30/34"},
-    rear:{ratio:oneSideArea([34])/area(14), label:"14＋對二 34/34"}
+    rear:{ratio:oneSideArea([34])/area(14), label:"14＋對二 34/34"},
+    dual:{ratio:2*oneSideArea([30,30])/area(17), label:"17 直推＋雙對四 30/30"}
   };
 
   /* build master buttons */
@@ -748,6 +761,16 @@
     });
   });
 
+  /* caliper count 單卡/雙卡：雙卡假設兩顆規格相同，倍率為單卡兩倍 */
+  var countBtns=Array.prototype.slice.call(document.querySelectorAll("[data-count-cal]"));
+  countBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      state.caliperCount=parseInt(b.dataset.countCal,10);
+      countBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      update();
+    });
+  });
+
   /* lever：「不知道」或空格留空＝只用油壓放大倍率；填數字＝有效倍率＝放大倍率×20÷槓桿比 */
   function clearLeverWarning(){
     var w=$("leverWarning");
@@ -799,24 +822,38 @@
 
   var copyText="";
   function update(){
-    var ratio=state.caliperArea/area(state.master);
+    var ratio=state.caliperArea*state.caliperCount/area(state.master);
+    var isDual=state.caliperCount===2;
+    var countLabel=isDual?"雙卡":"單卡";
     var feelIndex=state.lever? ratio*20/state.lever : null;
     var gradeValue=feelIndex!==null?feelIndex:ratio;
-    var grades=state.brake==="rear"?REAR_GRADES:FRONT_GRADES;
+    var grades=(state.brake==="rear"&&!isDual)?REAR_GRADES:FRONT_GRADES;
     var modeLabel=state.brake==="rear"?"後煞車":"前煞車";
     var gi=gradeFor(gradeValue,grades), g=grades[gi];
-    $("formulaText").textContent=state.caliperType==="single"
-      ?"算法：全部活塞面積總和 ÷ 總泵活塞面積（單邊卡鉗不除以 2）"
-      :"算法：（全部活塞面積總和 ÷ 2）÷ 總泵活塞面積，等同台灣常用單邊算法";
-    $("brakeNote").textContent=state.brake==="rear"
+    $("formulaText").textContent=isDual
+      ?(state.caliperType==="single"
+        ?"算法：兩顆卡鉗全部活塞面積總和 ÷ 總泵活塞面積（單邊卡鉗不除以 2；兩顆規格相同）"
+        :"算法：（兩顆卡鉗全部活塞面積總和 ÷ 2）÷ 總泵活塞面積（兩顆規格相同）")
+      :(state.caliperType==="single"
+        ?"算法：全部活塞面積總和 ÷ 總泵活塞面積（單邊卡鉗不除以 2）"
+        :"算法：（全部活塞面積總和 ÷ 2）÷ 總泵活塞面積，等同台灣常用單邊算法");
+    $("step2Sub").textContent=isDual
+      ?"雙碟、兩顆卡鉗，假設兩顆規格相同，選一次規格就好"
+      :"單碟、單顆卡鉗；先選型式，再選規格";
+    $("countNote").textContent=isDual
+      ?"雙卡：兩顆卡鉗規格相同，選一次規格就好，倍率是單卡的兩倍。總泵通常也要跟著放大（常見 17～20mm）。"
+      :"單卡：一顆卡鉗，選它的規格就好。";
+    $("brakeNote").textContent=(state.brake==="rear"&&isDual)
+      ?"後煞雙卡很少見，這裡用前煞標準分級，僅供參考。"
+      :state.brake==="rear"
       ?"後煞需要的放大倍率本來就比前煞低，用後煞標準分級，常見落在 5～8.4 倍。"
       :"用前煞標準分級，甜蜜點約 9～11 倍。對二 34/34 多半配後碟，算後煞請切到後煞車。";
-    $("caliperTip").hidden=!(state.brake==="front"&&state.isDuiEr34&&!state.invalid);
+    $("caliperTip").hidden=!(state.brake==="front"&&!isDual&&state.isDuiEr34&&!state.invalid);
 
     if(state.invalid||state.leverInvalid){
       // 不合理規格或槓桿比超出範圍：不顯示倍率與等級，複製停用，不能複製錯誤結果
       var leverOnly=state.leverInvalid&&!state.invalid;
-      $("comboLine").innerHTML="你的"+modeLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(leverOnly?state.caliperLabel:(state.invalidCombo||"自訂卡鉗（規格不合理）"))+"</b>";
+      $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(leverOnly?state.caliperLabel:(state.invalidCombo||"自訂卡鉗（規格不合理）"))+"</b>";
       $("ratioNum").textContent="--";
       $("ratioTimes").style.visibility="hidden";
       $("gradeName").textContent=leverOnly?"請先修正槓桿比":"請先修正活塞規格";
@@ -824,7 +861,7 @@
       fiBad.className="feel-index"; fiBad.innerHTML="";
       $("clampValue").textContent="--";
       $("clampSub").textContent=leverOnly?"修正槓桿比後才會計算。":"修正活塞規格後才會計算。";
-      var gaugeBad=GAUGE[state.brake];
+      var gaugeBad=GAUGE[(state.brake==="rear"&&!isDual)?"rear":"front"];
       $("marker").style.visibility="hidden";
       document.querySelectorAll("#gaugeTrack .seg").forEach(function(s,i){
         s.classList.remove("active"); s.style.width=gaugeBad.widths[i]+"%";
@@ -848,7 +885,7 @@
       return;
     }
 
-    $("comboLine").innerHTML="你的"+modeLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+state.caliperLabel+"</b>"+
+    $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(isDual?"雙":"")+state.caliperLabel+"</b>"+
       (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"");
     $("ratioNum").textContent=fmt(ratio);
     $("ratioTimes").style.visibility="visible";
@@ -865,7 +902,7 @@
     }
 
     /* 相同握力下的相對夾力：有效倍率（有填槓桿比時 ×20÷槓桿比，不知道用放大倍率）÷ 基準倍率 */
-    var clampBase=CLAMP_BASE[state.brake];
+    var clampBase=isDual?CLAMP_BASE.dual:CLAMP_BASE[state.brake];
     var effectiveRatio=state.lever?ratio*20/state.lever:ratio;
     var clampPct=Math.round(effectiveRatio/clampBase.ratio*100);
     var gripNeed=clampBase.ratio/effectiveRatio*100;
@@ -876,7 +913,7 @@
                      "；要同樣夾力，握力約多捏 "+Math.round(gripNeed-100)+"%。");
 
     /* gauge: left = soft (high ratio), right = hard (low ratio); range differs front/rear */
-    var gauge=GAUGE[state.brake];
+    var gauge=GAUGE[(state.brake==="rear"&&!isDual)?"rear":"front"];
     var clamped=Math.max(gauge.lo,Math.min(gauge.hi,gradeValue));
     $("marker").style.visibility="visible";
     $("marker").style.left=((gauge.hi-clamped)/(gauge.hi-gauge.lo)*100)+"%";
@@ -893,7 +930,7 @@
     dots($("dotsResponse"),g.dots[2]);
     $("adviceText").textContent=g.advice;
 
-    copyText=modeLabel+"：我的組合是 "+fmtMm(state.master)+" mm 直推＋"+state.caliperLabel+
+    copyText=modeLabel+"・"+countLabel+"：我的組合是 "+fmtMm(state.master)+" mm 直推＋"+(isDual?"雙":"")+state.caliperLabel+
       (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"")+
       "，放大倍率 "+fmt(ratio)+" 倍"+
       (feelIndex!==null?"，手感指數 "+fmt(feelIndex):"")+
