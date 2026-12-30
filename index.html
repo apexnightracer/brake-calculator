@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Cpath d='M10 46 L26 18 L34 34 L40 24 L54 46' fill='none' stroke='%23ffb340' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23ff3b30'/%3E%3C/svg%3E" />
 <title>煞車手感計算器｜彎道夜行者 APEX NIGHT RACER</title>
-<meta name="description" content="選直推總泵＋卡鉗，看你的煞車手感落在哪一級。單卡、雙卡、前煞、後煞都能算。彎道夜行者 APEX NIGHT RACER" />
+<meta name="description" content="選總泵＋卡鉗，看你的煞車手感落在哪一級。單卡、雙卡、直推、側推、前煞、後煞都能算。彎道夜行者 APEX NIGHT RACER" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="煞車手感計算器｜彎道夜行者 APEX NIGHT RACER" />
-<meta property="og:description" content="直推越大，不一定越煞得住。選直推總泵＋卡鉗，單卡雙卡都能算，看你的手感落在哪一級。" />
+<meta property="og:description" content="總泵越大，不一定越煞得住。選總泵＋卡鉗，單卡雙卡、直推側推都能算，看你的手感落在哪一級。" />
 <meta property="og:image" content="og-image.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>
@@ -214,7 +214,7 @@
   <header>
     <div class="brand"><span class="flag" aria-hidden="true"></span><span class="zh">彎道夜行者</span><span><b>APEX</b> NIGHT RACER</span></div>
     <h1>煞車手感<span class="accent">計算器</span></h1>
-    <p class="sub">選直推、選卡鉗，<b>馬上看放大倍率</b>，不用自己算面積。</p>
+    <p class="sub">選總泵、選卡鉗，<b>馬上看放大倍率</b>，不用自己算面積。</p>
   </header>
 
   <div class="brake-switch">
@@ -232,13 +232,21 @@
       <section class="card" aria-labelledby="step1">
         <div class="step-head">
           <span class="step-no">STEP 1</span>
-          <div><h2 id="step1">你是什麼直推？</h2><p>看總泵本體上刻的活塞直徑（mm）</p></div>
+          <div><h2 id="step1">你是什麼總泵？</h2><p>先選型式，再看總泵本體上刻的活塞直徑（mm）</p></div>
         </div>
-        <div class="grid-master" id="masterGrid" role="group" aria-label="直推總泵活塞直徑"></div>
+        <div class="count-row">
+          <span class="q" id="masterTypeQ">總泵型式</span>
+          <div class="segmented" role="group" aria-labelledby="masterTypeQ">
+            <button type="button" data-master-type="radial" aria-pressed="true">直推</button>
+            <button type="button" data-master-type="axial" aria-pressed="false">側推</button>
+          </div>
+          <p class="count-note" id="masterTypeNote">直推：反應直接、線性。槓桿比不知道沒關係，知道實際值可以在下方進階區填。</p>
+        </div>
+        <div class="grid-master" id="masterGrid" role="group" aria-label="總泵活塞直徑"></div>
         <div class="custom">
           <label for="masterCustom">上面沒有？自己填</label>
           <div class="custom-row">
-            <div class="field"><input id="masterCustom" type="number" inputmode="decimal" step="0.1" min="8" max="25" placeholder="例如 13" aria-label="自訂直推活塞直徑，單位 mm"><span class="unit">mm</span></div>
+            <div class="field"><input id="masterCustom" type="number" inputmode="decimal" step="0.1" min="8" max="25" placeholder="例如 13" aria-label="自訂總泵活塞直徑，單位 mm"><span class="unit">mm</span></div>
           </div>
           <p class="hint" id="masterHint"></p>
         </div>
@@ -347,10 +355,10 @@
       <details class="card">
         <summary>進階：槓桿比 <span class="opt-tag">選填</span><span class="chev" aria-hidden="true">▾</span></summary>
         <div class="adv-body">
-          <p>槓桿比是拉桿支點到推桿的距離（mm），常見 16～21；不知道就選不知道，不影響放大倍率。</p>
+          <p id="leverDesc">槓桿比是拉桿支點到推桿的距離（mm），直推常見 16～21；不知道就選不知道，不影響放大倍率。</p>
           <div class="lever-row" role="group" aria-label="槓桿比">
             <button type="button" class="opt" id="leverUnknown" aria-pressed="true"><span class="name">不知道</span><span class="desc">用放大倍率分級</span></button>
-            <div class="field" id="leverField"><input id="leverCustom" type="number" inputmode="decimal" step="0.5" min="10" max="25" placeholder="例如 18" aria-label="自訂槓桿比，單位 mm"><span class="unit">mm</span></div>
+            <div class="field" id="leverField"><input id="leverCustom" type="number" inputmode="decimal" step="0.5" min="10" max="30" placeholder="例如 18" aria-label="自訂槓桿比，單位 mm"><span class="unit">mm</span></div>
           </div>
           <p class="caliper-warning" id="leverWarning" role="alert" hidden></p>
         </div>
@@ -451,7 +459,7 @@
 
   // caliperArea = 全部活塞面積總和 ÷ 2（等同單邊面積）
   var PISTON_IDS=["piston1","piston2","piston3","piston4","piston5","piston6"];
-  var state={brake:"front", master:14, masterCustom:false, caliper:CALIPERS[2], lastPreset:CALIPERS[2], pistons:[30,34], caliperArea:0, isDuiEr34:false, caliperLabel:"對四 30/34", lever:0, leverInvalid:false, caliperCount:1, invalid:null, caliperType:"opposing", singleCount:1, invalidCombo:null, invalidAdvice:null, opposingSnapshot:null};
+  var state={brake:"front", masterType:"radial", master:14, masterCustom:false, caliper:CALIPERS[2], lastPreset:CALIPERS[2], pistons:[30,34], caliperArea:0, isDuiEr34:false, caliperLabel:"對四 30/34", lever:0, leverInvalid:false, caliperCount:1, invalid:null, caliperType:"opposing", singleCount:1, invalidCombo:null, invalidAdvice:null, opposingSnapshot:null};
 
   function $(id){return document.getElementById(id);}
   function area(d){var r=d/2;return Math.PI*r*r;}
@@ -461,8 +469,8 @@
   function fmtMm(n){return (Math.round(n*10)/10).toString().replace(/\.0$/,"");}
   // 相對夾力基準：前煞 14＋對四 30/34（10.49 倍）、後煞 14＋對二 34/34（5.90 倍）各為 100%
   var CLAMP_BASE={
-    front:{ratio:oneSideArea([30,34])/area(14), label:"14＋對四 30/34"},
-    rear:{ratio:oneSideArea([34])/area(14), label:"14＋對二 34/34"},
+    front:{ratio:oneSideArea([30,34])/area(14), label:"14 直推＋對四 30/34"},
+    rear:{ratio:oneSideArea([34])/area(14), label:"14 直推＋對二 34/34"},
     dual:{ratio:2*oneSideArea([30,30])/area(17), label:"17 直推＋雙對四 30/30"}
   };
 
@@ -527,7 +535,7 @@
     if(!isFinite(v)||v<8||v>25){
       hint.textContent="請填 8～25 之間的數字（mm），例如 13 或 15.9。";hint.className="hint err";return;
     }
-    hint.textContent="使用自訂直推 "+fmtMm(v)+" mm。";hint.className="hint";
+    hint.textContent="使用自訂總泵 "+fmtMm(v)+" mm。";hint.className="hint";
     state.master=v; state.masterCustom=true; syncMasterBtns(); update();
   });
 
@@ -751,6 +759,34 @@
     });
   });
 
+  /* 總泵型式 直推/側推：側推自動用槓桿臂約 25mm 估算（進階區可改），切回直推恢復「不知道」 */
+  function masterTypeLabel(){return state.masterType==="axial"?"側推":"直推";}
+  var masterTypeBtns=Array.prototype.slice.call(document.querySelectorAll("[data-master-type]"));
+  masterTypeBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.dataset.masterType;
+      if(t===state.masterType) return;
+      state.masterType=t;
+      masterTypeBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      state.leverInvalid=false;
+      clearLeverWarning();
+      if(t==="axial"){
+        state.lever=25;
+        $("leverCustom").value="25";
+        $("leverUnknown").setAttribute("aria-pressed","false");
+        $("masterTypeNote").textContent="側推：已自動用槓桿臂約 25mm 估算，有效倍率＝放大倍率×20÷25。";
+        $("leverDesc").textContent="側推槓桿臂約25mm估算，各廠不同，知道實際值可以改。";
+      }else{
+        state.lever=0;
+        $("leverCustom").value="";
+        $("leverUnknown").setAttribute("aria-pressed","true");
+        $("masterTypeNote").textContent="直推：反應直接、線性。槓桿比不知道沒關係，知道實際值可以在下方進階區填。";
+        $("leverDesc").textContent="槓桿比是拉桿支點到推桿的距離（mm），直推常見 16～21；不知道就選不知道，不影響放大倍率。";
+      }
+      update();
+    });
+  });
+
   /* brake front/rear */
   var brakeBtns=Array.prototype.slice.call(document.querySelectorAll("[data-brake]"));
   brakeBtns.forEach(function(b){
@@ -771,7 +807,7 @@
     });
   });
 
-  /* lever：「不知道」或空格留空＝只用油壓放大倍率；填數字＝有效倍率＝放大倍率×20÷槓桿比 */
+  /* lever：「不知道」或空格留空＝只用油壓放大倍率；填數字＝有效倍率＝放大倍率×20÷槓桿比（合理範圍 10～30mm，側推槓桿臂較長） */
   function clearLeverWarning(){
     var w=$("leverWarning");
     w.hidden=true; w.textContent="";
@@ -795,10 +831,10 @@
     }
     $("leverUnknown").setAttribute("aria-pressed","false");
     var v=parseFloat(this.value);
-    if(!isFinite(v)||v<10||v>25){
+    if(!isFinite(v)||v<10||v>30){
       state.leverInvalid=true;
       var w=$("leverWarning");
-      w.textContent="槓桿比通常在 10～25mm 之間，請確認。修正成合理值或選「不知道」後才會計算。";
+      w.textContent="槓桿比通常在 10～30mm 之間，請確認。修正成合理值或選「不知道」後才會計算。";
       w.hidden=false;
       this.setAttribute("aria-invalid","true");
       $("leverField").classList.add("bad");
@@ -853,7 +889,7 @@
     if(state.invalid||state.leverInvalid){
       // 不合理規格或槓桿比超出範圍：不顯示倍率與等級，複製停用，不能複製錯誤結果
       var leverOnly=state.leverInvalid&&!state.invalid;
-      $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(leverOnly?state.caliperLabel:(state.invalidCombo||"自訂卡鉗（規格不合理）"))+"</b>";
+      $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm "+masterTypeLabel()+"</b> ＋ <b>"+(leverOnly?state.caliperLabel:(state.invalidCombo||"自訂卡鉗（規格不合理）"))+"</b>";
       $("ratioNum").textContent="--";
       $("ratioTimes").style.visibility="hidden";
       $("gradeName").textContent=leverOnly?"請先修正槓桿比":"請先修正活塞規格";
@@ -874,7 +910,7 @@
       $("feelResponse").textContent="—";
       dots($("dotsStroke"),0); dots($("dotsGrip"),0); dots($("dotsResponse"),0);
       $("adviceText").textContent=leverOnly
-        ?"槓桿比通常在 10～25mm 之間，請確認。改回合理值或選「不知道」，結果會自動恢復計算。"
+        ?"槓桿比通常在 10～30mm 之間，請確認。改回合理值或選「不知道」，結果會自動恢復計算。"
         :(state.invalidAdvice||"活塞是成對的，同一對尺寸要一樣。把規格改合理，結果會自動恢復計算。");
       copyText="";
       $("copyPreview").textContent=leverOnly?"修正槓桿比後，才能複製結果。":"修正活塞規格後，才能複製結果。";
@@ -885,8 +921,8 @@
       return;
     }
 
-    $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm 直推</b> ＋ <b>"+(isDual?"雙":"")+state.caliperLabel+"</b>"+
-      (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"");
+    $("comboLine").innerHTML="你的"+modeLabel+"・"+countLabel+"組合：<b>"+fmtMm(state.master)+" mm "+masterTypeLabel()+"</b> ＋ <b>"+(isDual?"雙":"")+state.caliperLabel+"</b>"+
+      (state.lever?"（槓桿臂 "+fmtMm(state.lever)+"mm）":"");
     $("ratioNum").textContent=fmt(ratio);
     $("ratioTimes").style.visibility="visible";
     $("gradeName").textContent=g.name;
@@ -894,9 +930,11 @@
     var fi=$("feelIndex");
     if(feelIndex!==null){
       fi.className="feel-index show";
-      fi.innerHTML="槓桿比 "+fmtMm(state.lever)+"mm：手感指數 <b>"+fmt(feelIndex)+"</b>（放大倍率 × 20 ÷ "+fmtMm(state.lever)+"），等級以手感指數判斷。"+
-        (state.lever<20?"數字偏小，偏線性、行程長一點，彎中好微調。":
-         state.lever>20?"數字偏大，反應更直接、行程短一點。":"20 是常見的直接設定，反應快、行程短一點。");
+      fi.innerHTML="槓桿臂 "+fmtMm(state.lever)+"mm：有效倍率 <b>"+fmt(feelIndex)+"</b>（放大倍率 × 20 ÷ "+fmtMm(state.lever)+"），等級以有效倍率判斷。"+
+        (state.masterType==="axial"
+          ?"側推反應較不線性、形變與摩擦較多，實際手感可能再糊一點；"+fmtMm(state.lever)+"mm為估算值。"
+          :state.lever<20?"數字偏小，偏線性、行程長一點，彎中好微調。":
+           state.lever>20?"數字偏大，反應更直接、行程短一點。":"20 是常見的直接設定，反應快、行程短一點。");
     }else{
       fi.className="feel-index"; fi.innerHTML="";
     }
@@ -930,10 +968,10 @@
     dots($("dotsResponse"),g.dots[2]);
     $("adviceText").textContent=g.advice;
 
-    copyText=modeLabel+"・"+countLabel+"：我的組合是 "+fmtMm(state.master)+" mm 直推＋"+(isDual?"雙":"")+state.caliperLabel+
-      (state.lever?"（槓桿比 "+fmtMm(state.lever)+"mm）":"")+
+    copyText=modeLabel+"・"+countLabel+"：我的組合是 "+fmtMm(state.master)+" mm "+masterTypeLabel()+"＋"+(isDual?"雙":"")+state.caliperLabel+
+      (state.lever?"（槓桿臂 "+fmtMm(state.lever)+"mm）":"")+
       "，放大倍率 "+fmt(ratio)+" 倍"+
-      (feelIndex!==null?"，手感指數 "+fmt(feelIndex):"")+
+      (feelIndex!==null?"，有效倍率 "+fmt(feelIndex)+" 倍":"")+
       "，手感是"+g.name+"，相同握力夾力約 "+clampPct+"%（以 "+clampBase.label+" 為 100%）。";
     $("copyPreview").textContent=copyText;
 
