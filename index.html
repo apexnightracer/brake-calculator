@@ -206,6 +206,13 @@
   .copy-btn:disabled:active{transform:none}
   .copy-btn.done{background:linear-gradient(180deg,#22c55e,#16a34a);box-shadow:0 10px 24px rgba(34,197,94,.25)}
   .copy-preview{font-size:12.5px;color:var(--faint);text-align:center;margin:10px 4px 0;line-height:1.6;word-break:break-all}
+  .pad-note{margin-top:18px}
+  .pad-note h2{font-size:17px;font-weight:900;margin:0 0 10px}
+  .pad-note h2 .accent{color:var(--amber)}
+  .pad-note p{color:var(--muted);font-size:14.5px;line-height:1.75;margin:0 0 10px}
+  .pad-note ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.75}
+  .pad-note li{margin:4px 0}
+  .pad-note b{color:var(--ink)}
   footer{margin-top:26px;color:var(--faint);font-size:12.5px;line-height:1.75;border-top:1px solid var(--line);padding-top:16px}
   footer .brandline{font-family:"Arial Narrow","Helvetica Neue Condensed",system-ui,sans-serif;letter-spacing:.22em;font-size:12px;text-transform:uppercase;margin-bottom:6px;color:var(--muted)}
   @media(prefers-reduced-motion:reduce){.marker{transition:none}html{scroll-behavior:auto}}
@@ -382,7 +389,7 @@
       <div class="clamp-force">
         <div class="clamp-main">相同握力夾力：<b id="clampValue">100%</b></div>
         <p class="clamp-sub" id="clampSub"></p>
-        <p class="clamp-note">卡鉗夾力的相對值；實際煞車還受碟盤、來令、輪胎影響。</p>
+        <p class="clamp-note">卡鉗夾力的相對值；實際煞車還受來令材質與厚度、碟盤厚度與直徑、輪胎抓地影響。</p>
       </div>
 
       <div class="gauge" aria-hidden="true">
@@ -409,9 +416,22 @@
     </section>
   </div>
 
+  <section class="card pad-note" aria-labelledby="padNoteTitle">
+    <h2 id="padNoteTitle">倍率之外，還要看<span class="accent">來令片與碟盤厚度</span></h2>
+    <p>放大倍率只算油壓和槓桿，實際按起來的手感還會被下面這些東西推著走，同一組總泵卡鉗，換一組來令就可能差一級：</p>
+    <ul>
+      <li><b>來令材質</b>：摩擦係數和可壓縮性不同，咬合點、初段反應、熱了之後的軟硬都不一樣。</li>
+      <li><b>來令厚度／磨耗</b>：來令越薄，活塞伸出越多，行程和回彈手感會跟著變，隔熱也變差。</li>
+      <li><b>碟盤厚度與直徑</b>：碟盤磨薄一樣讓活塞伸出更多；直徑越大，力臂越長，同樣夾力煞得越住。</li>
+      <li><b>浮動碟、油管、ABS、卡鉗剛性</b>：浮動扣間隙、油管膨脹、卡鉗形變都會吃掉一點行程，讓手感變糊。</li>
+      <li><b>熱衰退</b>：連續重煞溫度上來，來令摩擦下降、油溫升高，手感會變軟、行程變長。</li>
+    </ul>
+    <p style="margin-top:10px">所以倍率是拿來選搭配的起點，來令和碟盤的狀態要一起看；來令或碟盤接近磨耗下限，先換新再來談手感。</p>
+  </section>
+
   <footer>
     <div class="brandline">Apex Night Racer — Brake Feel Calculator</div>
-    本工具可算單卡（單碟）與雙卡（雙碟，假設兩顆卡鉗規格相同）；相對夾力是卡鉗夾力的相對值，來令、碟盤、輪胎、油管、ABS、卡鉗剛性都會影響實際煞車與手感，結果是相對參考，不是安裝保證。換總泵或卡鉗前，請確認安裝、油路與煞車效能，並由專業技師施工檢查。
+    本工具可算單卡（單碟）與雙卡（雙碟，假設兩顆卡鉗規格相同）；相對夾力是卡鉗夾力的相對值，來令材質與厚度、碟盤厚度與直徑、輪胎、油管、ABS、卡鉗剛性與熱衰退都會影響實際煞車與手感，結果是相對參考，不是安裝保證。換總泵或卡鉗前，請確認安裝、油路與煞車效能，並由專業技師施工檢查。
   </footer>
 </div>
 
