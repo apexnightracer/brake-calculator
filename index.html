@@ -176,8 +176,7 @@
   .seg.s3{width:13.64%;background:var(--green)}
   .seg.s4{width:18.18%;background:var(--amber)}
   .seg.s5{width:9.09%;background:#fbbf24}
-  .seg.s6{width:9.09%;background:var(--orange)}
-  .seg.s7{width:18.18%;background:var(--red)}
+  .seg.s6{width:27.27%;background:var(--red)}
   .gauge-track .seg{opacity:.38}
   .gauge-track .seg.active{opacity:1;box-shadow:0 0 14px rgba(255,255,255,.14)}
   .marker{position:absolute;top:-7px;width:4px;height:30px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.6);transition:left .35s cubic-bezier(.3,1.4,.5,1)}
@@ -186,8 +185,7 @@
   .gauge-labels span{text-align:center;overflow:hidden;white-space:nowrap;min-width:0}
   .gauge-labels span.active{color:var(--ink);font-weight:700}
   .gauge-labels .l1{width:18.18%}.gauge-labels .l2{width:13.64%}.gauge-labels .l3{width:13.64%}
-  .gauge-labels .l4{width:18.18%}.gauge-labels .l5{width:9.09%}.gauge-labels .l6{width:9.09%}
-  .gauge-labels .l7{width:18.18%}
+  .gauge-labels .l4{width:18.18%}.gauge-labels .l5{width:9.09%}.gauge-labels .l6{width:27.27%}
   @media(max-width:480px){.gauge-labels{font-size:10px;letter-spacing:-.02em}}
   .gauge-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:5px}
   /* feelings */
@@ -389,11 +387,11 @@
 
       <div class="gauge" aria-hidden="true">
         <div class="gauge-track" id="gaugeTrack">
-          <div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div><div class="seg s4"></div><div class="seg s5"></div><div class="seg s6"></div><div class="seg s7"></div>
+          <div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div><div class="seg s4"></div><div class="seg s5"></div><div class="seg s6"></div>
           <div class="marker" id="marker"></div>
         </div>
         <div class="gauge-labels" id="gaugeLabels">
-          <span class="l1">過軟</span><span class="l2">軟Q</span><span class="l3">偏Q</span><span class="l4">甜蜜點</span><span class="l5">偏硬</span><span class="l6">硬實</span><span class="l7">撞牆感</span>
+          <span class="l1">過軟</span><span class="l2">軟Q</span><span class="l3">偏Q</span><span class="l4">甜蜜點</span><span class="l5">偏硬</span><span class="l6">硬實</span>
         </div>
         <div class="gauge-ends"><span>倍率大・行程長</span><span>倍率小・行程短</span></div>
       </div>
@@ -431,7 +429,7 @@
   ];
   // 由軟到硬；dots: [行程, 握力需求, 反應直接度] 1~5
   // 前煞與後煞標準不同：後煞需要的放大倍率本來就比前煞低
-  // 七級由軟到硬：過軟、軟Q、偏Q、甜蜜點、偏硬、硬實、撞牆感
+  // 六級由軟到硬：過軟、軟Q、偏Q、甜蜜點、偏硬、硬實
   var FRONT_GRADES=[
     {min:14.0, name:"過軟", short:"過軟", stroke:"很長，拉桿要拉一大段，可能捏到底", grip:"很輕，手指不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
      advice:"行程很長、可能捏到底甚至貼把，煞車力來得太慢。建議換大一號總泵，把倍率降下來。"},
@@ -443,10 +441,8 @@
      advice:"行程、握力、反應最均衡，多數人最容易上手。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
     {min:8.0, name:"偏硬", short:"偏硬", stroke:"偏短，很快就有煞車力", grip:"偏大，要多用一點力", response:"直接，初期咬合明顯", dots:[2,4,4],
      advice:"行程短、反應直接，但握力偏大，長途或連續煞車手指會累。想輕鬆一點，可以考慮小一號總泵。"},
-    {min:7.0, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力捏", response:"快，初期咬合很明顯", dots:[1,5,4],
-     advice:"行程很短、要大力捏，調節窗口窄。想回到甜蜜點，建議換小一號總泵。"},
-    {min:-Infinity, name:"撞牆感", short:"撞牆感", stroke:"幾乎沒行程，像捏牆", grip:"很大，握力需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
-     advice:"幾乎沒行程、像捏牆，彎中想微調幾乎沒有空間。建議換小一號總泵，把倍率拉回 9 以上。"}
+    {min:-Infinity, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力捏", response:"快，初期咬合很明顯", dots:[1,5,4],
+     advice:"行程很短、要大力捏，調節窗口窄。想回到甜蜜點，建議換小一號總泵。"}
   ];
   var REAR_GRADES=[
     {min:12.0, name:"過軟", short:"過軟", stroke:"很長，要拉（踩）一大段，可能到底", grip:"很輕，不太費力", response:"柔和，咬合來得慢", dots:[5,1,1],
@@ -459,15 +455,13 @@
      advice:"行程、力道、反應都均衡，是後煞很穩妥的配法。這組不用亂換，把來令、油管和排空氣顧好更實在。"},
     {min:5.0, name:"偏硬", short:"偏硬", stroke:"很短，很快就有煞車力", grip:"偏大，但還不到很硬", response:"直接，初期咬合明顯", dots:[1,4,4],
      advice:"行程很短、偏硬不Q，但還不到很硬；反應直接，配後碟很常見，也適合後碟。喜歡這種直接感就維持；想要 Q 一點、行程長一點，再考慮小一號總泵。"},
-    {min:4.0, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力用", response:"快，初期咬合很明顯", dots:[1,5,4],
-     advice:"行程很短、要大力用，後輪容易一下鎖死。想回到甜蜜點，建議換小一號總泵。"},
-    {min:-Infinity, name:"撞牆感", short:"撞牆感", stroke:"幾乎沒行程，像捏牆", grip:"很大，力道需求大", response:"太衝，幾乎沒有調節窗口", dots:[1,5,5],
-     advice:"幾乎沒行程、像捏牆，後輪很容易一下鎖死。建議換小一號總泵，把倍率拉回 5 以上。"}
+    {min:-Infinity, name:"硬實", short:"硬實", stroke:"很短，很快就到底", grip:"大，要大力用", response:"快，初期咬合很明顯", dots:[1,5,4],
+     advice:"行程很短、要大力用，後輪容易一下鎖死。想回到甜蜜點，建議換小一號總泵。"}
   ];
   // 色帶範圍：[最高, 最低]，段寬依各級門檻在範圍內的比例
   var GAUGE={
-    front:{hi:16, lo:5, widths:[18.18,13.64,13.64,18.18,9.09,9.09,18.18]},
-    rear:{hi:14, lo:2, widths:[16.67,12.5,16.67,16.67,12.5,8.33,16.66]}
+    front:{hi:16, lo:5, widths:[18.18,13.64,13.64,18.18,9.09,27.27]},
+    rear:{hi:14, lo:2, widths:[16.67,12.5,16.67,16.67,12.5,25]}
   };
 
   // caliperArea = 全部活塞面積總和 ÷ 2（等同單邊面積）
